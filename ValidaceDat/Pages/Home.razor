@@ -1,0 +1,84 @@
+﻿@page "/"
+<PageTitle>Přidat knihu</PageTitle>
+
+<div class="card shadow-sm p-4 mb-4" style="max-width: 600px;">
+    <h2 class="mb-4">Přidat novou knihu do deníku</h2>
+
+    <EditForm Model="novaKniha" OnValidSubmit="UlozitKnihu">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label">Název knihy:</label>
+            <InputText @bind-Value="novaKniha.Nazev" class="form-control" />
+            <ValidationMessage For="@(() => novaKniha.Nazev)" class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Autor:</label>
+            <InputText @bind-Value="novaKniha.Autor" class="form-control" />
+            <ValidationMessage For="@(() => novaKniha.Autor)" class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Rok vydání:</label>
+            <InputNumber @bind-Value="novaKniha.RokVydani" class="form-control" />
+            <ValidationMessage For="@(() => novaKniha.RokVydani)" class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Počet stran:</label>
+            <InputNumber @bind-Value="novaKniha.PocetStran" class="form-control" />
+            <ValidationMessage For="@(() => novaKniha.PocetStran)" class="text-danger" />
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Uložit do deníku</button>
+        </div>
+    </EditForm>
+</div>
+
+@if (seznamKnih.Count > 0)
+{
+    <div class="card shadow-sm p-4" style="max-width: 600px;">
+        <h3 class="mb-3">Můj čtenářský deník</h3>
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Název</th>
+                    <th>Autor</th>
+                    <th>Rok</th>
+                    <th>Stran</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kniha in seznamKnih)
+                {
+                    <tr>
+                        <td><strong>@kniha.Nazev</strong></td>
+                        <td>@kniha.Autor</td>
+                        <td>@kniha.RokVydani</td>
+                        <td>@kniha.PocetStran</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    // Vytvoření prázdné instance knihy pro napojení na formulář (předvyplníme aktuální rok)
+    private Models.Kniha novaKniha = new Models.Kniha() { RokVydani = 2024 };
+
+    // Lokální seznam, do kterého se budou ukládat platné knihy
+    private List<Models.Kniha> seznamKnih = new List<Models.Kniha>();
+
+    // Tato metoda se spustí POUZE tehdy, pokud všechna data projdou validací
+    private void UlozitKnihu()
+    {
+        // 1. Přidáme vyplněnou knihu do našeho seznamu
+        seznamKnih.Add(novaKniha);
+
+        // 2. Vyčistíme formulář vytvořením nového, prázdného objektu pro další zadávání
+        novaKniha = new Models.Kniha() { RokVydani = 2024 };
+    }
+}
